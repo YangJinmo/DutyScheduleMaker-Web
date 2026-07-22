@@ -1,3 +1,61 @@
+/* ===== Design tokens ===== */
+:root {
+  --bg: #f5f6f8;
+  --surface: #ffffff;
+  --surface-hover: #f0f2f5;
+  --border: #e2e4e9;
+  --text: #1a1d23;
+  --text-muted: #6b7280;
+  --text-faint: #b0b4bb;
+  --accent: #2563eb;
+  --accent-soft: #eaf0fe;
+  --accent-contrast: #ffffff;
+  --today-ring: #2563eb;
+  --danger: #dc2626;
+  --shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 1px 3px rgba(16, 24, 40, 0.08);
+  --shadow-lg: 0 8px 24px rgba(16, 24, 40, 0.16);
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+}
+
+:root[data-theme="dark"] {
+  --bg: #14161a;
+  --surface: #1c1f26;
+  --surface-hover: #262a33;
+  --border: #2c313a;
+  --text: #e8e9ec;
+  --text-muted: #9aa1ac;
+  --text-faint: #565c66;
+  --accent: #5b8bf7;
+  --accent-soft: #223458;
+  --accent-contrast: #0d1117;
+  --today-ring: #5b8bf7;
+  --danger: #f87171;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 1px 3px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 8px 28px rgba(0, 0, 0, 0.5);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #14161a;
+    --surface: #1c1f26;
+    --surface-hover: #262a33;
+    --border: #2c313a;
+    --text: #e8e9ec;
+    --text-muted: #9aa1ac;
+    --text-faint: #565c66;
+    --accent: #5b8bf7;
+    --accent-soft: #223458;
+    --accent-contrast: #0d1117;
+    --today-ring: #5b8bf7;
+    --danger: #f87171;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 1px 3px rgba(0, 0, 0, 0.4);
+    --shadow-lg: 0 8px 28px rgba(0, 0, 0, 0.5);
+  }
+}
+
+/* ===== Reset ===== */
 * {
   margin: 0;
   padding: 0;
@@ -5,24 +63,362 @@
 }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  transition: background 0.2s ease, color 0.2s ease;
   min-height: 100vh;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: inherit;
+}
+
+input {
+  font: inherit;
+}
+
+/* ===== Layout ===== */
+.app {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.app-header__title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.app-header__logo {
+  font-size: 1.5rem;
+}
+
+.app-header h1 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.icon-btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #f5f5f7;
-  color: #1d1d1f;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  font-size: 1.1rem;
+  transition: background 0.15s ease, transform 0.1s ease;
 }
 
-main {
+.icon-btn:hover {
+  background: var(--surface-hover);
+}
+
+.icon-btn:active {
+  transform: scale(0.94);
+}
+
+/* ===== Controls ===== */
+.calendar-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow);
+}
+
+.calendar-controls__center {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.month-label {
+  font-size: 1.05rem;
+  font-weight: 700;
+  min-width: 108px;
   text-align: center;
 }
 
-h1 {
-  font-size: 2rem;
-  margin-bottom: 0.5rem;
+.nav-btn {
+  width: 36px;
+  height: 36px;
+  font-size: 1.3rem;
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  transition: background 0.15s ease, color 0.15s ease;
 }
 
-p {
-  color: #6e6e73;
+.nav-btn:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.today-btn {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 6px 10px;
+  border-radius: 999px;
+  transition: filter 0.15s ease;
+}
+
+.today-btn:hover {
+  filter: brightness(0.97);
+}
+
+/* ===== Calendar ===== */
+.calendar {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 12px;
+  box-shadow: var(--shadow);
+}
+
+.weekday-row {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin-bottom: 6px;
+}
+
+.weekday-row span {
+  text-align: center;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  padding: 6px 0;
+}
+
+.weekday-row span:first-child {
+  color: var(--danger);
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  grid-auto-rows: minmax(84px, auto);
+  gap: 6px;
+}
+
+.day-cell {
+  position: relative;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  padding: 6px 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+  transition: background 0.15s ease, border-color 0.15s ease;
+  overflow: hidden;
+}
+
+.day-cell.is-interactive {
+  cursor: pointer;
+  background: var(--surface);
+}
+
+.day-cell.is-interactive:hover {
+  background: var(--surface-hover);
+  border-color: var(--border);
+}
+
+.day-cell.is-empty {
+  visibility: hidden;
+}
+
+.day-cell__date {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text);
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+}
+
+.day-cell.is-sunday .day-cell__date {
+  color: var(--danger);
+}
+
+.day-cell.is-today .day-cell__date {
+  background: var(--today-ring);
+  color: var(--accent-contrast);
+}
+
+.day-cell__duty {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow: hidden;
+}
+
+.day-cell__duty-name {
+  font-size: 0.72rem;
+  line-height: 1.3;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: 5px;
+  padding: 2px 5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hint {
+  margin-top: 14px;
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--text-faint);
+}
+
+/* ===== Editor dialog ===== */
+.editor-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 12, 16, 0.45);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 16px;
+  z-index: 50;
+}
+
+.editor-overlay[hidden] {
+  display: none;
+}
+
+.editor {
+  width: 100%;
+  max-width: 360px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  box-shadow: var(--shadow-lg);
+}
+
+.editor h3 {
+  font-size: 1rem;
+  margin-bottom: 12px;
+}
+
+.editor__label {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.editor__input {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  margin-bottom: 16px;
+}
+
+.editor__input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.editor__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.editor__actions-right {
+  display: flex;
+  gap: 8px;
+}
+
+.editor-btn {
+  padding: 9px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.editor-btn--ghost {
+  color: var(--text-muted);
+}
+
+.editor-btn--ghost:hover {
+  background: var(--surface-hover);
+}
+
+.editor-btn--primary {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.editor-btn--primary:hover {
+  filter: brightness(1.05);
+}
+
+/* ===== Responsive ===== */
+@media (min-width: 640px) {
+  .editor-overlay {
+    align-items: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .app {
+    padding: 16px 8px 32px;
+  }
+
+  .calendar-grid {
+    grid-auto-rows: minmax(60px, auto);
+    gap: 4px;
+  }
+
+  .day-cell {
+    padding: 4px 3px 6px;
+    border-radius: 6px;
+  }
+
+  .day-cell__date {
+    font-size: 0.72rem;
+    width: 18px;
+    height: 18px;
+  }
+
+  .day-cell__duty-name {
+    font-size: 0.62rem;
+    padding: 1px 3px;
+  }
+
+  .month-label {
+    min-width: 88px;
+    font-size: 0.95rem;
+  }
 }
