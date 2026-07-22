@@ -22,6 +22,7 @@
     editorClose: document.getElementById("editorClose"),
     assignmentList: document.getElementById("assignmentList"),
     assignmentEmpty: document.getElementById("assignmentEmpty"),
+    assignmentComplete: document.getElementById("assignmentComplete"),
     assignMemberSelect: document.getElementById("assignMemberSelect"),
     assignTypeSelect: document.getElementById("assignTypeSelect"),
     assignAddBtn: document.getElementById("assignAddBtn"),
@@ -235,15 +236,13 @@
       .map((m) => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)}</option>`)
       .join("");
 
+    const hasMembers = members.length > 0;
     const hasAvailableMembers = availableMembers.length > 0;
     els.assignMemberSelect.disabled = !hasAvailableMembers;
     els.assignTypeSelect.disabled = !hasAvailableMembers;
     els.assignAddBtn.disabled = !hasAvailableMembers;
-    els.assignNoMember.hidden = hasAvailableMembers;
-    els.assignNoMember.innerHTML =
-      members.length === 0
-        ? "등록된 당직자가 없어요. 먼저 <strong>당직자 목록</strong>에서 추가해주세요."
-        : "이미 모든 당직자가 배정됐어요.";
+    els.assignNoMember.hidden = hasMembers;
+    els.assignmentComplete.hidden = !(hasMembers && !hasAvailableMembers);
   }
 
   function renderAssignmentList() {
