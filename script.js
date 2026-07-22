@@ -228,15 +228,22 @@
   // ---------- Assignment editor dialog ----------
   function populateMemberSelect() {
     const members = loadMembers();
-    els.assignMemberSelect.innerHTML = members
+    const assignedIds = new Set(getAssignments(viewDate, editingDay).map((a) => a.memberId));
+    const availableMembers = members.filter((m) => !assignedIds.has(m.id));
+
+    els.assignMemberSelect.innerHTML = availableMembers
       .map((m) => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)}</option>`)
       .join("");
 
-    const hasMembers = members.length > 0;
-    els.assignMemberSelect.disabled = !hasMembers;
-    els.assignTypeSelect.disabled = !hasMembers;
-    els.assignAddBtn.disabled = !hasMembers;
-    els.assignNoMember.hidden = hasMembers;
+    const hasAvailableMembers = availableMembers.length > 0;
+    els.assignMemberSelect.disabled = !hasAvailableMembers;
+    els.assignTypeSelect.disabled = !hasAvailableMembers;
+    els.assignAddBtn.disabled = !hasAvailableMembers;
+    els.assignNoMember.hidden = hasAvailableMembers;
+    els.assignNoMember.innerHTML =
+      members.length === 0
+        ? "등록된 당직자가 없어요. 먼저 <strong>당직자 목록</strong>에서 추가해주세요."
+        : "이미 모든 당직자가 배정됐어요.";
   }
 
   function renderAssignmentList() {
@@ -261,6 +268,7 @@
     els.assignmentList.querySelectorAll(".list-item-remove").forEach((btn) => {
       btn.addEventListener("click", () => {
         removeAssignment(viewDate, editingDay, Number(btn.dataset.index));
+        populateMemberSelect();
         renderAssignmentList();
         render();
       });
@@ -286,6 +294,7 @@
     const type = els.assignTypeSelect.value;
     if (!memberId || !type) return;
     addAssignment(viewDate, editingDay, memberId, type);
+    populateMemberSelect();
     renderAssignmentList();
     render();
   }
