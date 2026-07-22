@@ -17,6 +17,13 @@
   --radius-sm: 8px;
   --radius-md: 14px;
   --radius-lg: 18px;
+
+  --type-off-bg: #eef0f3;
+  --type-off-text: #4b5563;
+  --type-standby-bg: #fef3e2;
+  --type-standby-text: #b45309;
+  --type-annual-bg: #e7f7ef;
+  --type-annual-text: #15803d;
 }
 
 :root[data-theme="dark"] {
@@ -34,6 +41,13 @@
   --danger: #f87171;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 1px 3px rgba(0, 0, 0, 0.4);
   --shadow-lg: 0 8px 28px rgba(0, 0, 0, 0.5);
+
+  --type-off-bg: #2a2e35;
+  --type-off-text: #b7bcc4;
+  --type-standby-bg: #3a2c14;
+  --type-standby-text: #f2b34d;
+  --type-annual-bg: #16342a;
+  --type-annual-text: #6fdb9d;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -52,6 +66,13 @@
     --danger: #f87171;
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 1px 3px rgba(0, 0, 0, 0.4);
     --shadow-lg: 0 8px 28px rgba(0, 0, 0, 0.5);
+
+    --type-off-bg: #2a2e35;
+    --type-off-text: #b7bcc4;
+    --type-standby-bg: #3a2c14;
+    --type-standby-text: #f2b34d;
+    --type-annual-bg: #16342a;
+    --type-annual-text: #6fdb9d;
   }
 }
 
@@ -110,6 +131,12 @@ input {
   font-size: 1.25rem;
   font-weight: 700;
   letter-spacing: -0.01em;
+}
+
+.app-header__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .icon-btn {
@@ -289,6 +316,21 @@ input {
   text-overflow: ellipsis;
 }
 
+.day-cell__duty-name[data-type="휴"] {
+  color: var(--type-off-text);
+  background: var(--type-off-bg);
+}
+
+.day-cell__duty-name[data-type="2일휴대"] {
+  color: var(--type-standby-text);
+  background: var(--type-standby-bg);
+}
+
+.day-cell__duty-name[data-type="연"] {
+  color: var(--type-annual-text);
+  background: var(--type-annual-bg);
+}
+
 .hint {
   margin-top: 14px;
   text-align: center;
@@ -349,15 +391,194 @@ input {
   outline-offset: 1px;
 }
 
+.editor__form-row {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+.editor__field {
+  width: 100%;
+}
+
+.editor__field--grow {
+  flex: 1;
+}
+
+.editor__field .editor__input {
+  margin-bottom: 0;
+}
+
+.editor__select {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+}
+
+.editor__select:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
 .editor__actions {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  margin-top: 14px;
+}
+
+.editor__actions--end {
+  justify-content: flex-end;
 }
 
 .editor__actions-right {
   display: flex;
   gap: 8px;
+}
+
+.editor-btn--full {
+  width: 100%;
+  text-align: center;
+  margin: 14px 0 4px;
+}
+
+/* ===== Assignment & staff lists ===== */
+.assignment-list,
+.staff-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 220px;
+  overflow-y: auto;
+  margin-bottom: 12px;
+}
+
+.assignment-list:empty,
+.staff-list:empty {
+  margin-bottom: 0;
+}
+
+.assignment-list li,
+.staff-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  font-size: 0.85rem;
+}
+
+.assignment-item__info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.assignment-item__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.assignment-item__badge {
+  flex-shrink: 0;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.assignment-item__badge[data-type="휴"] {
+  color: var(--type-off-text);
+  background: var(--type-off-bg);
+}
+
+.assignment-item__badge[data-type="2일휴대"] {
+  color: var(--type-standby-text);
+  background: var(--type-standby-bg);
+}
+
+.assignment-item__badge[data-type="연"] {
+  color: var(--type-annual-text);
+  background: var(--type-annual-bg);
+}
+
+.list-item-remove {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  color: var(--text-muted);
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.list-item-remove:hover {
+  color: var(--danger);
+  background: var(--surface-hover);
+}
+
+.staff-item__name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.staff-item__actions {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.staff-item__btn {
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 5px 9px;
+  border-radius: 6px;
+  color: var(--text-muted);
+}
+
+.staff-item__btn:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.staff-item__btn--danger:hover {
+  color: var(--danger);
+}
+
+.staff-item__edit-input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--accent);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.assignment-empty {
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--text-faint);
+  padding: 10px 0;
+}
+
+.assignment-empty[hidden] {
+  display: none;
 }
 
 .editor-btn {

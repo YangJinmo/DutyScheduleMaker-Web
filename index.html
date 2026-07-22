@@ -13,9 +13,14 @@
         <span class="app-header__logo" aria-hidden="true">📅</span>
         <h1>당직 근무 캘린더</h1>
       </div>
-      <button id="themeToggle" class="icon-btn" type="button" aria-label="다크모드 전환">
-        <span id="themeIcon" aria-hidden="true">🌙</span>
-      </button>
+      <div class="app-header__actions">
+        <button id="staffManageBtn" class="icon-btn" type="button" aria-label="당직자 목록 관리">
+          <span aria-hidden="true">👥</span>
+        </button>
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="다크모드 전환">
+          <span id="themeIcon" aria-hidden="true">🌙</span>
+        </button>
+      </div>
     </header>
 
     <section class="calendar-controls">
@@ -32,21 +37,54 @@
       <div class="calendar-grid" id="calendarGrid"></div>
     </section>
 
-    <p class="hint">날짜를 클릭하면 당직자를 입력할 수 있어요. 입력한 내용은 이 브라우저에 자동 저장됩니다.</p>
+    <p class="hint">날짜를 클릭하면 당직자를 배정할 수 있어요. 입력한 내용은 이 브라우저에 자동 저장됩니다.</p>
   </div>
 
-  <!-- 당직자 입력 다이얼로그 -->
+  <!-- 당직자 배정 다이얼로그 -->
   <div id="editorOverlay" class="editor-overlay" hidden>
     <div class="editor" role="dialog" aria-modal="true" aria-labelledby="editorTitle">
       <h3 id="editorTitle">당직자 배정</h3>
-      <label for="editorInput" class="editor__label">이름 (쉼표로 여러 명 구분 가능)</label>
-      <input id="editorInput" class="editor__input" type="text" placeholder="예: 김철수, 박영희" autocomplete="off">
-      <div class="editor__actions">
-        <button id="editorClear" class="editor-btn editor-btn--ghost" type="button">비우기</button>
-        <div class="editor__actions-right">
-          <button id="editorCancel" class="editor-btn editor-btn--ghost" type="button">취소</button>
-          <button id="editorSave" class="editor-btn editor-btn--primary" type="button">저장</button>
+
+      <ul id="assignmentList" class="assignment-list"></ul>
+      <p id="assignmentEmpty" class="assignment-empty">아직 배정된 당직자가 없어요.</p>
+
+      <div class="editor__form-row">
+        <div class="editor__field">
+          <label for="assignMemberSelect" class="editor__label">당직자</label>
+          <select id="assignMemberSelect" class="editor__select"></select>
         </div>
+        <div class="editor__field">
+          <label for="assignTypeSelect" class="editor__label">당직 형태</label>
+          <select id="assignTypeSelect" class="editor__select"></select>
+        </div>
+      </div>
+      <button id="assignAddBtn" class="editor-btn editor-btn--primary editor-btn--full" type="button">배정 추가</button>
+      <p id="assignNoMember" class="assignment-empty" hidden>등록된 당직자가 없어요. 먼저 <strong>당직자 목록</strong>에서 추가해주세요.</p>
+
+      <div class="editor__actions editor__actions--end">
+        <button id="editorClose" class="editor-btn editor-btn--ghost" type="button">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 당직자 목록 관리 다이얼로그 -->
+  <div id="staffOverlay" class="editor-overlay" hidden>
+    <div class="editor" role="dialog" aria-modal="true" aria-labelledby="staffTitle">
+      <h3 id="staffTitle">당직자 목록</h3>
+
+      <div class="editor__form-row">
+        <div class="editor__field editor__field--grow">
+          <label for="staffNameInput" class="editor__label">당직자명</label>
+          <input id="staffNameInput" class="editor__input" type="text" placeholder="예: 김철수" autocomplete="off">
+        </div>
+      </div>
+      <button id="staffAddBtn" class="editor-btn editor-btn--primary editor-btn--full" type="button">당직자 추가</button>
+
+      <ul id="staffList" class="staff-list"></ul>
+      <p id="staffEmpty" class="assignment-empty">등록된 당직자가 없어요.</p>
+
+      <div class="editor__actions editor__actions--end">
+        <button id="staffClose" class="editor-btn editor-btn--ghost" type="button">닫기</button>
       </div>
     </div>
   </div>

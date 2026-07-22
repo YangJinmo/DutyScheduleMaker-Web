@@ -3,7 +3,9 @@
 
   const THEME_KEY = "dsm-theme";
   const DATA_KEY = "dsm-duty-data";
+  const MEMBERS_KEY = "dsm-duty-members";
   const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
+  const DUTY_TYPES = ["휴", "2일휴대", "연"];
 
   const els = {
     themeToggle: document.getElementById("themeToggle"),
@@ -14,16 +16,30 @@
     monthLabel: document.getElementById("monthLabel"),
     weekdayRow: document.getElementById("weekdayRow"),
     calendarGrid: document.getElementById("calendarGrid"),
+
     editorOverlay: document.getElementById("editorOverlay"),
-    editorInput: document.getElementById("editorInput"),
-    editorSave: document.getElementById("editorSave"),
-    editorCancel: document.getElementById("editorCancel"),
-    editorClear: document.getElementById("editorClear"),
+    editorTitle: document.getElementById("editorTitle"),
+    editorClose: document.getElementById("editorClose"),
+    assignmentList: document.getElementById("assignmentList"),
+    assignmentEmpty: document.getElementById("assignmentEmpty"),
+    assignMemberSelect: document.getElementById("assignMemberSelect"),
+    assignTypeSelect: document.getElementById("assignTypeSelect"),
+    assignAddBtn: document.getElementById("assignAddBtn"),
+    assignNoMember: document.getElementById("assignNoMember"),
+
+    staffManageBtn: document.getElementById("staffManageBtn"),
+    staffOverlay: document.getElementById("staffOverlay"),
+    staffClose: document.getElementById("staffClose"),
+    staffNameInput: document.getElementById("staffNameInput"),
+    staffAddBtn: document.getElementById("staffAddBtn"),
+    staffList: document.getElementById("staffList"),
+    staffEmpty: document.getElementById("staffEmpty"),
   };
 
   let viewDate = new Date();
   viewDate.setDate(1);
-  let editingKey = null; // "YYYY-M-D" of the cell currently being edited
+  let editingDay = null; // day number currently open in the assignment dialog
+  let editingStaffId = null; // member id currently in inline-edit mode
 
   // ---------- Theme ----------
   function initTheme() {
@@ -58,7 +74,46 @@
     updateThemeIcon();
   }
 
-  // ---------- Data persistence ----------
+  // ---------- Staff (당직자 목록) persistence ----------
+  function loadMembers() {
+    try {
+      return JSON.parse(localStorage.getItem(MEMBERS_KEY)) || [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveMembers(members) {
+    localStorage.setItem(MEMBERS_KEY, JSON.stringify(members));
+  }
+
+  function getMemberName(id) {
+    const member = loadMembers().find((m) => m.id === id);
+    return member ? member.name : "(삭제된 당직자)";
+  }
+
+  function addMember(name) {
+    const trimmed = name.trim();
+    if (!trimmed) return;
+    const members = loadMembers();
+    members.push({ id: `m${Date.now()}${Math.random().toString(16).slice(2, 6)}`, name: trimmed });
+    saveMembers(members);
+  }
+
+  function updateMember(id, name) {
+    const trimmed = name.trim();
+    if (!trimmed) return;
+    const members = loadMembers();
+    const target = members.find((m) => m.id === id);
+    if (target) target.name = trimmed;
+    saveMembers(members);
+  }
+
+  function deleteMember(id) {
+    saveMembers(loadMembers().filter((m) => m.id !== id));
+  }
+
+  // ---------- Duty assignment persistence ----------
   function loadData() {
     try {
       return JSON.parse(localStorage.getItem(DATA_KEY)) || {};
@@ -75,25 +130,32 @@
     return `${date.getFullYear()}-${date.getMonth() + 1}`;
   }
 
-  function getDutyEntry(date, day) {
+  function getAssignments(date, day) {
     const data = loadData();
-    return data[monthKey(date)]?.[day] || "";
+    const entry = data[monthKey(date)]?.[day];
+    return Array.isArray(entry) ? entry : [];
   }
 
-  function setDutyEntry(date, day, value) {
+  function addAssignment(date, day, memberId, type) {
     const data = loadData();
     const mKey = monthKey(date);
     if (!data[mKey]) data[mKey] = {};
-    if (value.trim() === "") {
-      delete data[mKey][day];
-      if (Object.keys(data[mKey]).length === 0) delete data[mKey];
-    } else {
-      data[mKey][day] = value.trim();
-    }
+    if (!Array.isArray(data[mKey][day])) data[mKey][day] = [];
+    data[mKey][day].push({ memberId, type });
     saveData(data);
   }
 
-  // ---------- Rendering ----------
+  function removeAssignment(date, day, index) {
+    const data = loadData();
+    const mKey = monthKey(date);
+    if (!Array.isArray(data[mKey]?.[day])) return;
+    data[mKey][day].splice(index, 1);
+    if (data[mKey][day].length === 0) delete data[mKey][day];
+    if (Object.keys(data[mKey]).length === 0) delete data[mKey];
+    saveData(data);
+  }
+
+  // ---------- Calendar rendering ----------
   function renderWeekdayRow() {
     els.weekdayRow.innerHTML = WEEKDAYS.map((w) => `<span>${w}</span>`).join("");
   }
@@ -124,15 +186,13 @@
       const weekdayIndex = i % 7;
       const isSunday = weekdayIndex === 0;
       const isToday = isCurrentMonth && today.getDate() === day;
-      const entry = getDutyEntry(viewDate, day);
-      const chips = entry
-        ? entry
-            .split(",")
-            .map((n) => n.trim())
-            .filter(Boolean)
-            .map((n) => `<span class="day-cell__duty-name">${escapeHtml(n)}</span>`)
-            .join("")
-        : "";
+      const assignments = getAssignments(viewDate, day);
+      const chips = assignments
+        .map((a) => {
+          const name = getMemberName(a.memberId);
+          return `<span class="day-cell__duty-name" data-type="${escapeHtml(a.type)}" title="${escapeHtml(name)} · ${escapeHtml(a.type)}">${escapeHtml(name)}</span>`;
+        })
+        .join("");
 
       cells.push(`
         <button
@@ -165,28 +225,176 @@
     renderGrid();
   }
 
-  // ---------- Editor dialog ----------
+  // ---------- Assignment editor dialog ----------
+  function populateMemberSelect() {
+    const members = loadMembers();
+    els.assignMemberSelect.innerHTML = members
+      .map((m) => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)}</option>`)
+      .join("");
+
+    const hasMembers = members.length > 0;
+    els.assignMemberSelect.disabled = !hasMembers;
+    els.assignTypeSelect.disabled = !hasMembers;
+    els.assignAddBtn.disabled = !hasMembers;
+    els.assignNoMember.hidden = hasMembers;
+  }
+
+  function renderAssignmentList() {
+    const assignments = getAssignments(viewDate, editingDay);
+
+    els.assignmentList.innerHTML = assignments
+      .map(
+        (a, index) => `
+        <li>
+          <span class="assignment-item__info">
+            <span class="assignment-item__badge" data-type="${escapeHtml(a.type)}">${escapeHtml(a.type)}</span>
+            <span class="assignment-item__name">${escapeHtml(getMemberName(a.memberId))}</span>
+          </span>
+          <button type="button" class="list-item-remove" data-index="${index}" aria-label="배정 삭제">✕</button>
+        </li>
+      `
+      )
+      .join("");
+
+    els.assignmentEmpty.hidden = assignments.length > 0;
+
+    els.assignmentList.querySelectorAll(".list-item-remove").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        removeAssignment(viewDate, editingDay, Number(btn.dataset.index));
+        renderAssignmentList();
+        render();
+      });
+    });
+  }
+
   function openEditor(day) {
-    editingKey = day;
-    els.editorInput.value = getDutyEntry(viewDate, day);
+    editingDay = day;
+    els.editorTitle.textContent = `${viewDate.getMonth() + 1}월 ${day}일 당직 배정`;
+    populateMemberSelect();
+    renderAssignmentList();
     els.editorOverlay.hidden = false;
-    els.editorInput.focus();
   }
 
   function closeEditor() {
     els.editorOverlay.hidden = true;
-    editingKey = null;
+    editingDay = null;
   }
 
-  function saveEditor() {
-    if (editingKey === null) return;
-    setDutyEntry(viewDate, editingKey, els.editorInput.value);
-    closeEditor();
+  function handleAddAssignment() {
+    if (editingDay === null) return;
+    const memberId = els.assignMemberSelect.value;
+    const type = els.assignTypeSelect.value;
+    if (!memberId || !type) return;
+    addAssignment(viewDate, editingDay, memberId, type);
+    renderAssignmentList();
     render();
   }
 
-  function clearEditor() {
-    els.editorInput.value = "";
+  // ---------- Staff manager dialog ----------
+  function renderStaffList() {
+    const members = loadMembers();
+
+    els.staffList.innerHTML = members
+      .map((m) => {
+        if (m.id === editingStaffId) {
+          return `
+            <li data-id="${escapeHtml(m.id)}">
+              <input type="text" class="staff-item__edit-input" value="${escapeHtml(m.name)}" autocomplete="off">
+              <div class="staff-item__actions">
+                <button type="button" class="staff-item__btn staff-save" data-id="${escapeHtml(m.id)}">저장</button>
+                <button type="button" class="staff-item__btn staff-cancel">취소</button>
+              </div>
+            </li>
+          `;
+        }
+        return `
+          <li data-id="${escapeHtml(m.id)}">
+            <span class="staff-item__name">${escapeHtml(m.name)}</span>
+            <div class="staff-item__actions">
+              <button type="button" class="staff-item__btn staff-edit" data-id="${escapeHtml(m.id)}">수정</button>
+              <button type="button" class="staff-item__btn staff-item__btn--danger staff-delete" data-id="${escapeHtml(m.id)}">삭제</button>
+            </div>
+          </li>
+        `;
+      })
+      .join("");
+
+    els.staffEmpty.hidden = members.length > 0;
+
+    els.staffList.querySelectorAll(".staff-edit").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        editingStaffId = btn.dataset.id;
+        renderStaffList();
+        const input = els.staffList.querySelector(".staff-item__edit-input");
+        if (input) {
+          input.focus();
+          input.select();
+        }
+      });
+    });
+
+    els.staffList.querySelectorAll(".staff-cancel").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        editingStaffId = null;
+        renderStaffList();
+      });
+    });
+
+    els.staffList.querySelectorAll(".staff-save").forEach((btn) => {
+      btn.addEventListener("click", () => commitStaffEdit(btn.dataset.id));
+    });
+
+    els.staffList.querySelectorAll(".staff-item__edit-input").forEach((input) => {
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") commitStaffEdit(editingStaffId);
+        if (e.key === "Escape") {
+          editingStaffId = null;
+          renderStaffList();
+        }
+      });
+    });
+
+    els.staffList.querySelectorAll(".staff-delete").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        deleteMember(btn.dataset.id);
+        if (editingStaffId === btn.dataset.id) editingStaffId = null;
+        renderStaffList();
+      });
+    });
+  }
+
+  function commitStaffEdit(id) {
+    const input = els.staffList.querySelector(".staff-item__edit-input");
+    if (!input) return;
+    updateMember(id, input.value);
+    editingStaffId = null;
+    renderStaffList();
+  }
+
+  function openStaffManager() {
+    editingStaffId = null;
+    renderStaffList();
+    els.staffOverlay.hidden = false;
+    els.staffNameInput.value = "";
+    els.staffNameInput.focus();
+  }
+
+  function closeStaffManager() {
+    els.staffOverlay.hidden = true;
+    editingStaffId = null;
+    // Assignment dialog's member dropdown may be stale after staff changes.
+    if (editingDay !== null) {
+      populateMemberSelect();
+      renderAssignmentList();
+    }
+    render();
+  }
+
+  function handleAddStaff() {
+    addMember(els.staffNameInput.value);
+    els.staffNameInput.value = "";
+    els.staffNameInput.focus();
+    renderStaffList();
   }
 
   // ---------- Navigation ----------
@@ -211,15 +419,21 @@
   els.prevMonth.addEventListener("click", goToPrevMonth);
   els.nextMonth.addEventListener("click", goToNextMonth);
   els.todayBtn.addEventListener("click", goToToday);
-  els.editorSave.addEventListener("click", saveEditor);
-  els.editorCancel.addEventListener("click", closeEditor);
-  els.editorClear.addEventListener("click", clearEditor);
+
+  els.editorClose.addEventListener("click", closeEditor);
+  els.assignAddBtn.addEventListener("click", handleAddAssignment);
   els.editorOverlay.addEventListener("click", (e) => {
     if (e.target === els.editorOverlay) closeEditor();
   });
-  els.editorInput.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") saveEditor();
-    if (e.key === "Escape") closeEditor();
+
+  els.staffManageBtn.addEventListener("click", openStaffManager);
+  els.staffClose.addEventListener("click", closeStaffManager);
+  els.staffAddBtn.addEventListener("click", handleAddStaff);
+  els.staffNameInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") handleAddStaff();
+  });
+  els.staffOverlay.addEventListener("click", (e) => {
+    if (e.target === els.staffOverlay) closeStaffManager();
   });
 
   window
@@ -229,6 +443,10 @@
     });
 
   // ---------- Init ----------
+  els.assignTypeSelect.innerHTML = DUTY_TYPES.map(
+    (t) => `<option value="${t}">${t}</option>`
+  ).join("");
+
   initTheme();
   renderWeekdayRow();
   render();
