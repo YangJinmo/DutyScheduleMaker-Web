@@ -275,6 +275,10 @@
   }
 
   function openEditor(day) {
+    if (loadMembers().length === 0) {
+      openStaffManager();
+      return;
+    }
     editingDay = day;
     els.editorTitle.textContent = `${viewDate.getMonth() + 1}월 ${day}일 당직 배정`;
     populateMemberSelect();

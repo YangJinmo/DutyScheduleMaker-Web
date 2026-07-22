@@ -43,7 +43,10 @@
   <!-- 당직자 배정 다이얼로그 -->
   <div id="editorOverlay" class="editor-overlay" hidden>
     <div class="editor" role="dialog" aria-modal="true" aria-labelledby="editorTitle">
-      <h3 id="editorTitle">당직자 배정</h3>
+      <div class="editor__header">
+        <h3 id="editorTitle">당직자 배정</h3>
+        <button id="editorClose" class="editor__close-btn" type="button" aria-label="닫기">✕</button>
+      </div>
 
       <ul id="assignmentList" class="assignment-list"></ul>
       <p id="assignmentEmpty" class="assignment-empty">아직 배정된 당직자가 없어요.</p>
@@ -61,17 +64,19 @@
       </div>
       <button id="assignAddBtn" class="editor-btn editor-btn--primary editor-btn--full" type="button">배정 추가</button>
       <p id="assignNoMember" class="assignment-empty" hidden>등록된 당직자가 없어요. 먼저 <strong>당직자 목록</strong>에서 추가해주세요.</p>
-
-      <div class="editor__actions editor__actions--end">
-        <button id="editorClose" class="editor-btn editor-btn--ghost" type="button">닫기</button>
-      </div>
     </div>
   </div>
 
   <!-- 당직자 목록 관리 다이얼로그 -->
   <div id="staffOverlay" class="editor-overlay" hidden>
     <div class="editor" role="dialog" aria-modal="true" aria-labelledby="staffTitle">
-      <h3 id="staffTitle">당직자 목록</h3>
+      <div class="editor__header">
+        <h3 id="staffTitle">당직자 목록</h3>
+        <button id="staffClose" class="editor__close-btn" type="button" aria-label="닫기">✕</button>
+      </div>
+
+      <ul id="staffList" class="staff-list"></ul>
+      <p id="staffEmpty" class="assignment-empty">등록된 당직자가 없어요.</p>
 
       <div class="editor__form-row">
         <div class="editor__field editor__field--grow">
@@ -80,13 +85,6 @@
         </div>
       </div>
       <button id="staffAddBtn" class="editor-btn editor-btn--primary editor-btn--full" type="button">당직자 추가</button>
-
-      <ul id="staffList" class="staff-list"></ul>
-      <p id="staffEmpty" class="assignment-empty">등록된 당직자가 없어요.</p>
-
-      <div class="editor__actions editor__actions--end">
-        <button id="staffClose" class="editor-btn editor-btn--ghost" type="button">닫기</button>
-      </div>
     </div>
   </div>
 
