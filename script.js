@@ -346,7 +346,9 @@
 
     els.staffList.querySelectorAll(".staff-item__edit-input").forEach((input) => {
       input.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") commitStaffEdit(editingStaffId);
+        if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229) {
+          commitStaffEdit(editingStaffId);
+        }
         if (e.key === "Escape") {
           editingStaffId = null;
           renderStaffList();
@@ -430,7 +432,9 @@
   els.staffClose.addEventListener("click", closeStaffManager);
   els.staffAddBtn.addEventListener("click", handleAddStaff);
   els.staffNameInput.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") handleAddStaff();
+    if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229) {
+      handleAddStaff();
+    }
   });
   els.staffOverlay.addEventListener("click", (e) => {
     if (e.target === els.staffOverlay) closeStaffManager();
